@@ -1,0 +1,87 @@
+name: Adapter test report
+description: Tell us how a USB Wi-Fi adapter behaved on your SM-T220
+title: "Adapter: "
+labels: ["adapter report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. Reports of adapters that **don't** work are just as useful.
+        Test only on networks you own or have permission to test.
+  - type: input
+    id: model
+    attributes:
+      label: Adapter model
+      description: Brand, model and hardware revision if it's printed on the adapter.
+      placeholder: Alfa AWUS036ACH v2
+    validations:
+      required: true
+  - type: input
+    id: usb-id
+    attributes:
+      label: USB ID
+      description: "From `adb shell su -c lsusb`, in the form 1234:abcd."
+      placeholder: 0bda:8812
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module you loaded
+      options:
+        - 88XXau
+        - rt2800usb
+        - mt76x0
+        - mt76x2u
+        - rtl8192cu
+        - rtl8xxxu
+        - r8712u
+        - zd1211rw
+        - p54usb
+        - Other or not sure
+    validations:
+      required: true
+  - type: input
+    id: kernel
+    attributes:
+      label: FullMoon version
+      description: "The release you installed, or the build line from `adb shell su -c 'cat /proc/fullmoon'`."
+    validations:
+      required: true
+  - type: dropdown
+    id: power
+    attributes:
+      label: How was it connected?
+      options:
+        - Straight into the tablet with an OTG adapter
+        - Unpowered OTG hub
+        - Powered OTG hub
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked?
+      description: Leave a box empty if it failed or you didn't try it, and say which below.
+      options:
+        - label: A new wlan interface appeared
+        - label: It found networks
+        - label: It connected to a network
+        - label: Monitor mode
+        - label: Packet injection
+        - label: 5 GHz
+  - type: textarea
+    id: notes
+    attributes:
+      label: What happened?
+      description: What failed, what you didn't try, and whether it stayed stable.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Kernel log
+      description: |
+        Right after plugging in and loading the module, run `adb shell su -c dmesg | tail -n 80`.
+        This report is public, so remove network names and MAC addresses first.
+      render: text

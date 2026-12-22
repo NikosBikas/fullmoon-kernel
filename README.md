@@ -28,6 +28,8 @@ It adds in-kernel WireGuard, USB Wi-Fi drivers and the options Kali NetHunter ne
 | RTL8812AU, RTL8821AU, RTL8814AU | Not available | The driver isn't in this source tree |
 | Overclocking | Not available | The frequency tables aren't written |
 
+**Have a USB Wi-Fi adapter?** None have been tested yet. [Send a test report](https://github.com/NikosBikas/fullmoon-kernel/issues/new?template=adapter-report.yml) and it can be marked as confirmed.
+
 > [!NOTE]
 > Android sets TCP congestion control back to `cubic` at boot. BBR is built in, and you can
 > select it as root with `sysctl -w net.ipv4.tcp_congestion_control=bbr`.
