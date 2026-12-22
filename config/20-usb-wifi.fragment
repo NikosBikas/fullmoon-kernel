@@ -25,12 +25,9 @@ CONFIG_USB_HID=y
 CONFIG_HIDRAW=y
 CONFIG_USB_HIDDEV=y
 
-# ---- Realtek RTL8812AU/21AU/8814AU (dual-band Alfa AWUS036AC/ACH/ACM) ----
-# NOT in this tree (no drivers/.../rtl8812au dir, mainline never carried it) --
-# needs vendoring from aircrack-ng/rtl8812au + the mac80211 injection patch.
-# Deliberately left unset (setting it is a harmless no-op on an unknown Kconfig
-# symbol) as a marker of the still-pending work.
-# CONFIG_88XXAU=m
+# ---- Realtek RTL8812AU/8821AU/8814AU (many dual-band Alfa adapters) ----
+# aircrack-ng's driver, vendored by build/build.sh. Module name: 88XXau.
+CONFIG_88XXAU=m
 
 # ---- Realtek rtl8xxxu (RTL8188EU/8192EU/8723BU) ----
 CONFIG_WLAN_VENDOR_REALTEK=y
