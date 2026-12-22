@@ -90,6 +90,34 @@ enum vcore_dvfs_opp {
 EOF
 fi
 
+# ---------------------------------------------------------------- rtl8812au
+# RTL8812AU/8821AU/8814AU: never in mainline 4.19, so vendor aircrack-ng's driver
+# (monitor mode + injection) next to the in-tree Realtek ones. Pinned by commit.
+RTW_REPO=https://github.com/aircrack-ng/rtl8812au
+RTW_COMMIT=734485506a30d6237c2deaad666a19f8ca5379f2
+case "$PROFILE" in wifi|nethunter|full)
+  RTK="$WS/drivers/net/wireless/realtek"
+  if [ ! -f "$RTK/rtl8812au/.fullmoon-$RTW_COMMIT" ]; then
+    log "vendor rtl8812au @ ${RTW_COMMIT:0:12}"
+    rm -rf "$RTK/rtl8812au"
+    git init -q "$RTK/rtl8812au"
+    git -C "$RTK/rtl8812au" fetch -q --depth 1 "$RTW_REPO" "$RTW_COMMIT"
+    git -C "$RTK/rtl8812au" checkout -q FETCH_HEAD
+    rm -rf "$RTK/rtl8812au/.git"
+    # arm64 platform block instead of the desktop default
+    sed -i -e 's/^CONFIG_PLATFORM_I386_PC = y/CONFIG_PLATFORM_I386_PC = n/' \
+           -e 's/^CONFIG_PLATFORM_ARM64_RPI = n/CONFIG_PLATFORM_ARM64_RPI = y/' "$RTK/rtl8812au/Makefile"
+    # redeclared as int, but console.h says bool: a hard error with Clang. Unused here.
+    sed -i '/^extern int console_suspend_enabled;/d' "$RTK/rtl8812au/os_dep/linux/usb_intf.c"
+    touch "$RTK/rtl8812au/.fullmoon-$RTW_COMMIT"
+  fi
+  grep -q rtl8812au "$RTK/Makefile" || echo 'obj-$(CONFIG_88XXAU) += rtl8812au/' >> "$RTK/Makefile"
+  grep -q rtl8812au "$RTK/Kconfig" || \
+    sed -i '/rtl8xxxu\/Kconfig"/a source "drivers/net/wireless/realtek/rtl8812au/Kconfig"' "$RTK/Kconfig"
+  grep -q rtl8812au "$RTK/Kconfig" || { echo "!! rtl8812au Kconfig hook failed"; exit 1; }
+  ;;
+esac
+
 # ---------------------------------------------------------------- toolchain
 # LOS-21 ot8 builds with Clang r416183b + LLVM=1 (per build.config.common).
 if [ ! -x "$TC/clang/bin/clang" ]; then

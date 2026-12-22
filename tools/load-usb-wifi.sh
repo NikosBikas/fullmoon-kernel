@@ -21,7 +21,7 @@ if [ "$MOD" = "--auto" ]; then
   echo "== plugged USB devices =="
   "${ADB[@]}" shell "su -c 'lsusb'"
   echo "== loading every FullMoon Wi-Fi module (kernel resolves which one actually binds) =="
-  for m in rt2800usb mt76x0 mt76x2u rtl8192cu rtl8xxxu r8712u zd1211rw p54usb; do
+  for m in 88XXau rt2800usb mt76x0 mt76x2u rtl8192cu rtl8xxxu r8712u zd1211rw p54usb; do
     "${ADB[@]}" shell "su -c '$BB modprobe -d $MDIR $m'" 2>&1 | sed "s/^/[$m] /"
   done
 else
