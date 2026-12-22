@@ -119,10 +119,11 @@ function drawMoon(canvas, animate) {
   cells.sort((a, b) => a.at - b.at);
   let size = 0, phase = animate ? .22 : 1, done = 0;
   const cell = (c, on) => {
-    const s = size / n, x = c.i * s, y = c.j * s;
-    g.clearRect(x, y, s, s);
+    const s = size / n, x = Math.round(c.i * s), y = Math.round(c.j * s);
+    const w = Math.round((c.i + 1) * s) - x, h = Math.round((c.j + 1) * s) - y;
+    g.clearRect(x, y, w, h);
     g.fillStyle = on ? tone(c.v) : '#1d1d2b';
-    if (on) { g.globalAlpha = .1 + .62 * c.v * c.v; g.fillRect(x, y, s + .4, s + .4); g.globalAlpha = 1; }
+    if (on) { g.globalAlpha = .1 + .62 * c.v * c.v; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
     g.fillText(c.h, x + s / 2, y + s / 2);
   };
   const paint = () => { while (done < cells.length && cells[done].at <= phase) cell(cells[done++], true); };

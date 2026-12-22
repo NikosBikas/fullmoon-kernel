@@ -65,8 +65,19 @@ nav>a{font-weight:600;font-size:19px}
 .facts{list-style:none;padding:0;border-top:1px solid var(--line)}
 .facts li{padding:18px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
 .panel{background:var(--night);color:#f3f3f8;border-radius:12px;padding:clamp(18px,2.4vw,32px)}
-.panel p{color:#b4b4cb;margin-bottom:22px;font-size:16px}
-.panel pre{padding:0;font-size:clamp(10.5px,.8vw,11.8px);line-height:1.5}
+.id{display:flex;align-items:center;gap:clamp(18px,2.4vw,30px)}
+#mini{flex:none;width:clamp(92px,10vw,136px);aspect-ratio:1}
+.id h3{font-size:clamp(22px,2vw,27px);line-height:1.15;letter-spacing:-.015em;margin-bottom:6px}
+.id p,.panel dt{color:#b4b4cb}
+.id p{font-size:16px}
+.panel dt{font-weight:400;font-size:16px;margin:0}
+.panel dd{font-size:16px}
+.sys{margin-top:28px;display:grid;gap:10px}
+.sys>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px}
+.feat{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,3vw,44px);border-top:1px solid #33334a}
+.feat>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #33334a}
+.feat dd{font-weight:500;white-space:nowrap}
+.feat .off dd{font-weight:400;color:#b4b4cb}
 pre{margin:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--maria) transparent}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;vertical-align:top;padding:15px 16px 15px 0;border-bottom:1px solid var(--line)}
@@ -97,7 +108,7 @@ dt{font-weight:600;font-size:18px;margin-bottom:6px}
 footer{display:grid;grid-template-columns:minmax(0,7fr) auto;gap:16px var(--gap);padding-block:48px;font-size:15px;color:var(--soft)}
 footer nav{position:static;padding:0;display:flex;gap:20px;align-self:start}
 @media(min-width:861px){.two>.intro.hold{position:sticky;top:40px}}
-@media(max-width:1280px){.shown{grid-template-columns:minmax(0,1fr)}.panel pre{font-size:13px}}
+@media(max-width:1280px){.shown{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){
 .hero{display:block;min-height:0;padding-top:72px}
@@ -107,6 +118,7 @@ footer nav{position:static;padding:0;display:flex;gap:20px;align-self:start}
 .more dl{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
+.feat{grid-template-columns:minmax(0,1fr)}.sys>div{grid-template-columns:64px minmax(0,1fr)}
 nav div a:nth-child(2){display:none}
 .more dl,.phases{grid-template-columns:minmax(0,1fr)}
 .more dl{gap:24px}
@@ -142,31 +154,11 @@ td:last-child,th:last-child{width:7.4em}td{font-size:16px}
 <li><h3>Crash logs that survive a reboot</h3><p class="soft">The previous boot's console log is still there after a restart, so a failed boot can be diagnosed later.</p></li>
 <li><h3>2.3 GHz when awake</h3><p class="soft">An optional script holds both CPU clusters at their stock maximum, 2301 and 1800 MHz, while the screen is on. They scale down again when it sleeps.</p></li>
 </ul>
-<div class="panel"><p><code>/proc/fullmoon</code>, read from the running tablet on 22 December 2026</p><pre tabindex="0" aria-label="Output of /proc/fullmoon">                _.-"""-._                FullMoon Kernel
-              .'         '.              ----------------
-             /   0x46 0x55  \             device : Galaxy Tab A7 Lite
-            |   0x4C 0x4C     |                     SM-T220 / gta7litewifi
-            |   0x4D 0x4F     |            kernel : 4.19.325-28847731-abT220XXU8EXH2
-            |   0x4F 0x4E     |            profil : nethunter
-             \   F U L L    /             build  : #1 SMP PREEMPT Fri Sep 4 17:49:41 UTC 2026
-              '. M O O N  .'
-                '-._____.-'              "the moon is a harsh mistress"
-
-features  (full set: /proc/config.gz)
-  wireguard  : in-kernel
-  mac80211   : yes
-  wext       : yes
-  usb host   : xhci
-  hid gadget : yes
-  rtl8812au  : -
-  ath9k-htc  : -
-  rt2800usb  : yes
-  mt76 usb   : yes
-  ksm        : yes
-  psi        : yes
-  zswap      : yes
-  bpf jit    : always-on
-  pstore ram : armed</pre></div>
+<div class="panel">
+<div class="id"><canvas id="mini" aria-hidden="true"></canvas><div><h3>What the kernel reports</h3><p>From <code>/proc/fullmoon</code> on the running tablet, 22 December 2026</p></div></div>
+<dl class="sys"><div><dt>Device</dt><dd>Galaxy Tab A7 Lite, SM-T220</dd></div><div><dt>Kernel</dt><dd><code>4.19.325-28847731-abT220XXU8EXH2</code></dd></div><div><dt>Profile</dt><dd><code>nethunter</code></dd></div><div><dt>Built</dt><dd>4 September 2026, 17:49 UTC</dd></div></dl>
+<dl class="feat"><div><dt>WireGuard</dt><dd>in-kernel</dd></div><div><dt>mac80211</dt><dd>yes</dd></div><div><dt>Wireless extensions</dt><dd>yes</dd></div><div><dt>USB host</dt><dd>xhci</dd></div><div><dt>HID gadget</dt><dd>yes</dd></div><div><dt>rt2800usb</dt><dd>yes</dd></div><div><dt>mt76 USB</dt><dd>yes</dd></div><div><dt>KSM</dt><dd>yes</dd></div><div><dt>PSI</dt><dd>yes</dd></div><div><dt>zswap</dt><dd>yes</dd></div><div><dt>BPF JIT</dt><dd>always on</dd></div><div><dt>Crash log in RAM</dt><dd>armed</dd></div><div class=off><dt>rtl8812au</dt><dd>no</dd></div><div class=off><dt>ath9k-htc</dt><dd>no</dd></div></dl>
+</div>
 </div>
 </section>
 
@@ -229,6 +221,7 @@ adb wait-for-device shell su -c 'cat /proc/fullmoon'</pre></div></li>
 <script src="moon.js"></script>
 <script>
 drawMoon(document.getElementById('moon'), !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden);
+drawMoon(document.getElementById('mini'), false);
 for (const box of document.querySelectorAll('.code')) {
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = 'Copy'; b.setAttribute('aria-live', 'polite');
