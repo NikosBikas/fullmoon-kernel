@@ -11,39 +11,56 @@
 #define FULLMOON_PROFILE "custom"
 #endif
 
-static const char fullmoon_art[] =
-"\n"
-"                _.-\"\"\"-._                FullMoon Kernel\n"
-"              .'         '.              ----------------\n"
-"             /   0x46 0x55  \\             device : Galaxy Tab A7 Lite\n"
-"            |   0x4C 0x4C     |                     SM-T220 / gta7litewifi\n"
-"            |   0x4D 0x4F     |            kernel : " UTS_RELEASE "\n"
-"            |   0x4F 0x4E     |            profil : " FULLMOON_PROFILE "\n"
-"             \\   F U L L    /             build  : " UTS_VERSION "\n"
-"              '. M O O N  .'\n"
-"                '-._____.-'              \"the moon is a harsh mistress\"\n"
-"\n";
+/*
+ * The near side of the Moon, sampled from NASA's CGI Moon Kit.
+ * One entry per line: a single printk() record is cut at about 1000 characters.
+ */
+static const char * const fullmoon_art[] = {
+	"",
+	"          @#*##@@##@@",
+	"       -=+==-==++++=+#**",
+	"     :.:--...::==+====+**#      " "FullMoon Kernel",
+	"    ..-:::..::-==..:.-*#***     " "---------------",
+	"   ...::.----:-=-:.:..--*+:=",
+	"  *...:=:=++-::=--=:....:+=+*   " "device  : Samsung Galaxy Tab A7 Lite (SM-T220)",
+	"  *:....:-----==*#*+-.---..=+   " "kernel  : " UTS_RELEASE,
+	"  *+:...:::--=++*#*@#++++:-++   " "profile : " FULLMOON_PROFILE,
+	"   **==::-=::-++****##==+=++    " "build   : " UTS_VERSION,
+	"    @**-:=-=-=#@######**@@#",
+	"     **++++#@@@@@@@##*####      " "the moon is a harsh mistress",
+	"       ****#@@@@@###@##+",
+	"          @@@@@@@@@@@",
+	"",
+};
+
+static void fullmoon_feature(struct seq_file *m, const char *name, const char *state)
+{
+	seq_printf(m, "    %-10s : %s\n", name, state);
+}
 
 static int fullmoon_show(struct seq_file *m, void *v)
 {
-	seq_puts(m, fullmoon_art);
-	seq_puts(m, "features  (full set: /proc/config.gz)\n");
-	seq_printf(m, "  wireguard  : %s\n", IS_ENABLED(CONFIG_WIREGUARD) ? "in-kernel" : "-");
-	seq_printf(m, "  mac80211   : %s\n", IS_ENABLED(CONFIG_MAC80211) ? "yes" : "-");
-	seq_printf(m, "  wext       : %s\n", IS_ENABLED(CONFIG_CFG80211_WEXT) ? "yes" : "-");
-	seq_printf(m, "  usb host   : %s\n", IS_ENABLED(CONFIG_USB_XHCI_HCD) ? "xhci" : "-");
-	seq_printf(m, "  hid gadget : %s\n", IS_ENABLED(CONFIG_USB_CONFIGFS_F_HID) ? "yes" : "-");
-	seq_printf(m, "  rtl8812au  : %s\n", IS_ENABLED(CONFIG_88XXAU) ? "yes" : "-");
-	seq_printf(m, "  ath9k-htc  : %s\n", IS_ENABLED(CONFIG_ATH9K_HTC) ? "yes" : "-");
-	seq_printf(m, "  rt2800usb  : %s\n", IS_ENABLED(CONFIG_RT2800USB) ? "yes" : "-");
-	seq_printf(m, "  mt76 usb   : %s\n", IS_ENABLED(CONFIG_MT76_USB) ? "yes" : "-");
-	seq_printf(m, "  ksm        : %s\n", IS_ENABLED(CONFIG_KSM) ? "yes" : "-");
-	seq_printf(m, "  psi        : %s\n", IS_ENABLED(CONFIG_PSI) ? "yes" : "-");
-	seq_printf(m, "  zswap      : %s\n", IS_ENABLED(CONFIG_ZSWAP) ? "yes" : "-");
-	seq_printf(m, "  bpf jit    : %s\n",
-		   IS_ENABLED(CONFIG_BPF_JIT_ALWAYS_ON) ? "always-on" :
-		   IS_ENABLED(CONFIG_BPF_JIT) ? "yes" : "-");
-	seq_printf(m, "  pstore ram : %s\n", IS_ENABLED(CONFIG_PSTORE_RAM) ? "armed" : "-");
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(fullmoon_art); i++)
+		seq_printf(m, "%s\n", fullmoon_art[i]);
+
+	seq_puts(m, "  features (full list: /proc/config.gz)\n");
+	fullmoon_feature(m, "wireguard", IS_ENABLED(CONFIG_WIREGUARD) ? "in-kernel" : "-");
+	fullmoon_feature(m, "mac80211", IS_ENABLED(CONFIG_MAC80211) ? "yes" : "-");
+	fullmoon_feature(m, "wext", IS_ENABLED(CONFIG_CFG80211_WEXT) ? "yes" : "-");
+	fullmoon_feature(m, "usb host", IS_ENABLED(CONFIG_USB_XHCI_HCD) ? "xhci" : "-");
+	fullmoon_feature(m, "hid gadget", IS_ENABLED(CONFIG_USB_CONFIGFS_F_HID) ? "yes" : "-");
+	fullmoon_feature(m, "rtl8812au", IS_ENABLED(CONFIG_88XXAU) ? "yes" : "-");
+	fullmoon_feature(m, "ath9k-htc", IS_ENABLED(CONFIG_ATH9K_HTC) ? "yes" : "-");
+	fullmoon_feature(m, "rt2800usb", IS_ENABLED(CONFIG_RT2800USB) ? "yes" : "-");
+	fullmoon_feature(m, "mt76 usb", IS_ENABLED(CONFIG_MT76_USB) ? "yes" : "-");
+	fullmoon_feature(m, "ksm", IS_ENABLED(CONFIG_KSM) ? "yes" : "-");
+	fullmoon_feature(m, "psi", IS_ENABLED(CONFIG_PSI) ? "yes" : "-");
+	fullmoon_feature(m, "zswap", IS_ENABLED(CONFIG_ZSWAP) ? "yes" : "-");
+	fullmoon_feature(m, "bpf jit", IS_ENABLED(CONFIG_BPF_JIT_ALWAYS_ON) ? "always-on" :
+			 IS_ENABLED(CONFIG_BPF_JIT) ? "yes" : "-");
+	fullmoon_feature(m, "pstore ram", IS_ENABLED(CONFIG_PSTORE_RAM) ? "armed" : "-");
 	return 0;
 }
 
@@ -61,7 +78,10 @@ static const struct file_operations fullmoon_fops = {
 
 static int __init fullmoon_banner_init(void)
 {
-	printk(KERN_INFO "%s", fullmoon_art);
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(fullmoon_art); i++)
+		printk(KERN_INFO "%s\n", fullmoon_art[i]);
 	proc_create("fullmoon", 0444, NULL, &fullmoon_fops);
 	return 0;
 }
