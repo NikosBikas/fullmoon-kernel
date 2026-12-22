@@ -1,38 +1,40 @@
-# FullMoon Kernel for the Galaxy Tab A7 Lite (SM-T220)
+<a href="https://nikosbikas.github.io/fullmoon-kernel/"><img src="docs/banner.webp" width="100%" alt="FullMoon Kernel: Linux 4.19 for the Galaxy Tab A7 Lite (SM-T220), beside a full moon drawn from hex digits"></a>
 
-A custom Linux 4.19.325 kernel for the Wi-Fi-only Samsung Galaxy Tab A7 Lite
-(`gta7litewifi`, MediaTek MT8768). It adds in-kernel WireGuard, USB Wi-Fi drivers
-and the options Kali NetHunter needs. Magisk stays installed.
+# FullMoon Kernel
 
-It is built from the gta7lite project's
-[LineageOS 21 kernel](https://github.com/gta7lite/android_kernel_samsung_ot8/tree/lineage-21)
-and runs on Samsung's Android 14 firmware.
+**A custom Linux 4.19.325 kernel for the Wi-Fi-only Samsung Galaxy Tab A7 Lite (SM-T220, `gta7litewifi`).**
+It adds in-kernel WireGuard, USB Wi-Fi drivers and the options Kali NetHunter needs. Magisk stays installed.
 
-> **Warning:** this replaces the boot partition. A bad kernel can leave the tablet
-> unable to boot, and recovery then needs a Windows PC, Odin and Samsung's stock T220
-> firmware. Have all three ready before every new build. Only for the SM-T220.
+[Project page](https://nikosbikas.github.io/fullmoon-kernel/) · [What works](#what-works) · [Profiles](#build-profiles) · [Build](#build) · [Flash](#flash) · [Tools](#tools)
 
-## Status
+> [!WARNING]
+> This replaces the boot partition. A bad kernel can leave the tablet unable to boot, and
+> recovery then needs a Windows PC, Odin and Samsung's stock T220 firmware. Have all three
+> ready before every new build. Only for the SM-T220.
 
-Checked on a real SM-T220 with the `nethunter` profile:
+## What works
 
-- Boots, with SELinux enforcing and Magisk root
-- Built-in Wi-Fi, compiled from source
-- WireGuard in the kernel
-- USB host mode through an OTG hub (a Realtek RTL8152 Ethernet adapter came up as `eth0`)
-- Crash logs kept across a reboot (`/sys/fs/pstore`)
-- `tools/tweaks.sh` CPU governor switching
+| Feature | State | Notes |
+|---|---|---|
+| Boot, SELinux enforcing, Magisk root | **Tested** | `nethunter` profile on Android 14 |
+| Built-in Wi-Fi | **Tested** | Compiled from source |
+| WireGuard | **Tested** | In the kernel |
+| USB host mode | **Tested** | Realtek RTL8152 Ethernet came up as `eth0` through an OTG hub |
+| Crash logs across a reboot | **Tested** | `/sys/fs/pstore` |
+| CPU governor switching | **Tested** | `tools/tweaks.sh` |
+| USB Wi-Fi adapters | Compiled in | [Supported chipsets](https://nikosbikas.github.io/fullmoon-kernel/#adapters) |
+| Monitor mode and packet injection | Unconfirmed | Depends on the adapter |
+| SDR, CAN, external Bluetooth, HID gadget | Compiled in | Not tested on hardware |
+| RTL8812AU, RTL8821AU, RTL8814AU | Not available | The driver isn't in this source tree |
+| Overclocking | Not available | The frequency tables aren't written |
 
-Compiled in, but not confirmed on hardware: every USB Wi-Fi driver, monitor mode and
-packet injection, SDR, CAN, external Bluetooth and the standalone HID gadget.
-
-Not available yet: RTL8812AU/21AU/14AU (the driver isn't in this source tree) and
-overclocking (the frequency tables aren't written).
-
-Android sets TCP congestion control back to `cubic` at boot. BBR is built in, and you
-can select it with `sysctl -w net.ipv4.tcp_congestion_control=bbr` as root.
+> [!NOTE]
+> Android sets TCP congestion control back to `cubic` at boot. BBR is built in, and you can
+> select it as root with `sysctl -w net.ipv4.tcp_congestion_control=bbr`.
 
 ## Build profiles
+
+Each profile includes the ones above it. Start with `stock`.
 
 | Profile | Adds |
 |---|---|
@@ -41,8 +43,6 @@ can select it with `sysctl -w net.ipv4.tcp_congestion_control=bbr` as root.
 | `wifi` | USB Wi-Fi adapters and USB serial converters |
 | `nethunter` | USB gadgets, SDR, CAN, Bluetooth, network filesystems, tracing |
 | `full` | Reserved for overclocking; the same as `nethunter` today |
-
-Each profile includes the ones above it. Start with `stock`.
 
 ## Build
 
@@ -78,15 +78,20 @@ For USB adapters, install the modules and load the one you need:
 
 ## Tools
 
-- `flash-on-device.sh`: swap the kernel over ADB, keeping Magisk
-- `install-modules.sh`, `load-usb-wifi.sh`: install and load driver modules
-- `mkboottar.sh`: package a boot image for Odin
-- `tweaks.sh`: full CPU speed while the screen is on; it also turns off UI animations
-- `fullmoon-fetch`: neofetch with a moon
+| Script | What it does |
+|---|---|
+| `flash-on-device.sh` | Swaps the kernel over ADB and keeps Magisk |
+| `install-modules.sh` | Installs the driver modules on the tablet |
+| `load-usb-wifi.sh` | Loads the module for your adapter |
+| `mkboottar.sh` | Packages a boot image for Odin |
+| `tweaks.sh` | Full CPU speed while the screen is on; also turns off UI animations |
+| `fullmoon-fetch` | neofetch with a moon |
 
 ## License and use
 
-GPL-2.0, like the Linux kernel. Thanks to the gta7lite and LineageOS developers.
+GPL-2.0, like the Linux kernel. Built from the gta7lite project's
+[LineageOS 21 kernel](https://github.com/gta7lite/android_kernel_samsung_ot8/tree/lineage-21),
+with thanks to its developers. Moon data: NASA's Scientific Visualization Studio.
 
 Use the security features only on hardware and networks you own or have permission to
 test. This project isn't affiliated with Samsung and comes with no warranty.
