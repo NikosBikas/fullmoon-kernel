@@ -140,7 +140,7 @@ td:last-child,th:last-child{width:7.4em}td{font-size:16px}
 <h1>FullMoon is a custom kernel for the Galaxy Tab A7 Lite</h1>
 <p>It turns the Wi-Fi SM-T220 into a small Linux field machine: WireGuard in the kernel, USB devices on the USB-C port, and drivers for Kali NetHunter. Magisk stays installed.</p>
 <div class="acts"><a class="btn main" href="https://github.com/NikosBikas/fullmoon-kernel/releases">Download the beta</a><a class="btn" href="#flash">Read the flashing steps</a></div>
-<p class="fine">Linux 4.19.325 for SM-T220 (<code>gta7litewifi</code>) only. This beta hasn't been booted on a tablet yet; an earlier build has. The <a href="https://github.com/NikosBikas/fullmoon-kernel">source is on GitHub</a>.</p>
+<p class="fine">Linux 4.19.325 for SM-T220 (<code>gta7litewifi</code>) only. Beta 2 runs on a real tablet, but hasn't had long-term use yet. The <a href="https://github.com/NikosBikas/fullmoon-kernel">source is on GitHub</a>.</p>
 </div>
 </section>
 
@@ -151,23 +151,23 @@ td:last-child,th:last-child{width:7.4em}td{font-size:16px}
 <li><h3>WireGuard at boot</h3><p class="soft">The tunnel runs in the kernel, with no VPN app process. In the September test it came up by itself about 90 seconds after a cold reboot.</p></li>
 <li><h3>USB-C host mode</h3><p class="soft">Devices on an OTG hub are detected. A Realtek RTL8152 Ethernet adapter came up as <code>eth0</code>.</p></li>
 <li><h3>Built-in Wi-Fi</h3><p class="soft">The MediaTek driver is compiled from source with the kernel, so it doesn't depend on Samsung's prebuilt modules.</p></li>
+<li><h3>Cameras, sound and sleep</h3><p class="soft">On beta 2, both cameras take photos, the speaker plays, and the screen sleeps and wakes. These were short checks.</p></li>
 <li><h3>Crash logs that survive a reboot</h3><p class="soft">The previous boot's console log is still there after a restart, so a failed boot can be diagnosed later.</p></li>
 <li><h3>2.3 GHz when awake</h3><p class="soft">An optional script holds both CPU clusters at their stock maximum, 2301 and 1800 MHz, while the screen is on. They scale down again when it sleeps.</p></li>
 </ul>
 <div class="panel">
 <div class="id"><canvas id="mini" aria-hidden="true"></canvas><div><h3>What the kernel reports</h3><p>From <code>/proc/fullmoon</code> on the running tablet, 22 December 2026</p></div></div>
-<dl class="sys"><div><dt>Device</dt><dd>Galaxy Tab A7 Lite, SM-T220</dd></div><div><dt>Kernel</dt><dd><code>4.19.325-28847731-abT220XXU8EXH2</code></dd></div><div><dt>Profile</dt><dd><code>nethunter</code></dd></div><div><dt>Built</dt><dd>4 September 2026, 17:49 UTC</dd></div></dl>
-<dl class="feat"><div><dt>WireGuard</dt><dd>in-kernel</dd></div><div><dt>mac80211</dt><dd>yes</dd></div><div><dt>Wireless extensions</dt><dd>yes</dd></div><div><dt>USB host</dt><dd>xhci</dd></div><div><dt>HID gadget</dt><dd>yes</dd></div><div><dt>rt2800usb</dt><dd>yes</dd></div><div><dt>mt76 USB</dt><dd>yes</dd></div><div><dt>KSM</dt><dd>yes</dd></div><div><dt>PSI</dt><dd>yes</dd></div><div><dt>zswap</dt><dd>yes</dd></div><div><dt>BPF JIT</dt><dd>always on</dd></div><div><dt>Crash log in RAM</dt><dd>armed</dd></div><div class=off><dt>rtl8812au</dt><dd>no</dd></div><div class=off><dt>ath9k-htc</dt><dd>no</dd></div></dl>
+<dl class="sys"><div><dt>Device</dt><dd>Galaxy Tab A7 Lite, SM-T220</dd></div><div><dt>Kernel</dt><dd><code>4.19.325-28847731-abT220XXU8EXH2</code></dd></div><div><dt>Profile</dt><dd><code>nethunter</code></dd></div><div><dt>Built</dt><dd>22 December 2026, 09:08 UTC</dd></div></dl>
+<dl class="feat"><div><dt>WireGuard</dt><dd>in-kernel</dd></div><div><dt>mac80211</dt><dd>yes</dd></div><div><dt>Wireless extensions</dt><dd>yes</dd></div><div><dt>USB host</dt><dd>xhci</dd></div><div><dt>HID gadget</dt><dd>yes</dd></div><div><dt>rt2800usb</dt><dd>yes</dd></div><div><dt>mt76 USB</dt><dd>yes</dd></div><div><dt>KSM</dt><dd>yes</dd></div><div><dt>PSI</dt><dd>yes</dd></div><div><dt>zswap</dt><dd>yes</dd></div><div><dt>BPF JIT</dt><dd>always on</dd></div><div><dt>Crash log in RAM</dt><dd>armed</dd></div><div><dt>rtl8812au</dt><dd>yes</dd></div><div class=off><dt>ath9k-htc</dt><dd>no</dd></div></dl>
 </div>
 </div>
 </section>
 
 <section id="adapters">
 <div class="two">
-<div class="intro"><h2>USB Wi-Fi adapters</h2><p class="soft">The tablet's own radio stays on its normal connection while a USB adapter does the testing. Match your adapter by chipset, since brands change chips between revisions.</p><p class="soft">These drivers build as modules. Monitor mode and packet injection haven't been confirmed on this tablet with any of them.</p><p>Have one of these? <a href="https://github.com/NikosBikas/fullmoon-kernel/issues/new?template=adapter-report.yml">Send an adapter test report</a>.</p></div>
+<div class="intro"><h2>USB Wi-Fi adapters</h2><p class="soft">The tablet's own radio stays on its normal connection while a USB adapter does the testing. Match your adapter by chipset, since brands change chips between revisions.</p><p class="soft">These drivers build as modules, and all of them load on the tablet. None has been tested with an adapter. Monitor mode and packet injection haven't been confirmed on this tablet with any of them.</p><p>Have one of these? <a href="https://github.com/NikosBikas/fullmoon-kernel/issues/new?template=adapter-report.yml">Send an adapter test report</a>.</p></div>
 <table><thead><tr><th scope="col">Chipset</th><th scope="col">Module</th></tr></thead><tbody>
-<tr><td>Ralink RT3070, RT3370, RT5370, RT5372</td><td><code>rt2800usb</code></td></tr><tr><td>MediaTek MT76x0U</td><td><code>mt76x0</code></td></tr><tr><td>MediaTek MT76x2U</td><td><code>mt76x2u</code></td></tr><tr><td>Realtek RTL8188CU, RTL8192CU</td><td><code>rtl8192cu</code></td></tr><tr><td>Realtek RTL8192EU, RTL8723BU</td><td><code>rtl8xxxu</code></td></tr><tr><td>Realtek RTL8712U, RTL8192SU</td><td><code>r8712u</code></td></tr><tr><td>ZyDAS ZD1211</td><td><code>zd1211rw</code></td></tr><tr><td>Intersil Prism54</td><td><code>p54usb</code></td></tr>
-<tr class="no"><td>Realtek RTL8812AU, RTL8821AU, RTL8814AU, used in many dual-band Alfa adapters</td><td>Not ported yet</td></tr>
+<tr><td>Realtek RTL8812AU, RTL8821AU, RTL8814AU, used in many dual-band Alfa adapters</td><td><code>88XXau</code></td></tr><tr><td>Ralink RT3070, RT3370, RT5370, RT5372</td><td><code>rt2800usb</code></td></tr><tr><td>MediaTek MT76x0U</td><td><code>mt76x0</code></td></tr><tr><td>MediaTek MT76x2U</td><td><code>mt76x2u</code></td></tr><tr><td>Realtek RTL8188CU, RTL8192CU</td><td><code>rtl8192cu</code></td></tr><tr><td>Realtek RTL8192EU, RTL8723BU</td><td><code>rtl8xxxu</code></td></tr><tr><td>Realtek RTL8712U, RTL8192SU</td><td><code>r8712u</code></td></tr><tr><td>ZyDAS ZD1211</td><td><code>zd1211rw</code></td></tr><tr><td>Intersil Prism54</td><td><code>p54usb</code></td></tr>
 </tbody></table>
 </div>
 <div class="more"><h3>Also compiled in</h3>

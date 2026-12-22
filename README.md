@@ -20,12 +20,13 @@ It adds in-kernel WireGuard, USB Wi-Fi drivers and the options Kali NetHunter ne
 | Built-in Wi-Fi | **Tested** | Compiled from source |
 | WireGuard | **Tested** | In the kernel |
 | USB host mode | **Tested** | Realtek RTL8152 Ethernet came up as `eth0` through an OTG hub |
+| Cameras, speaker, Bluetooth on, sleep and wake | **Tested** | Short checks on beta 2 |
 | Crash logs across a reboot | **Tested** | `/sys/fs/pstore` |
 | CPU governor switching | **Tested** | `tools/tweaks.sh` |
 | USB Wi-Fi adapters | Compiled in | [Supported chipsets](https://nikosbikas.github.io/fullmoon-kernel/#adapters) |
 | Monitor mode and packet injection | Unconfirmed | Depends on the adapter |
 | SDR, CAN, external Bluetooth, HID gadget | Compiled in | Not tested on hardware |
-| RTL8812AU, RTL8821AU, RTL8814AU | Not available | The driver isn't in this source tree |
+| RTL8812AU, RTL8821AU, RTL8814AU | Driver loads | Since beta 2. Not tested with an adapter |
 | Overclocking | Not available | The frequency tables aren't written |
 
 **Have a USB Wi-Fi adapter?** None have been tested yet. [Send a test report](https://github.com/NikosBikas/fullmoon-kernel/issues/new?template=adapter-report.yml) and it can be marked as confirmed.
@@ -63,7 +64,7 @@ the profile has modules, `modules-<profile>.tar.gz`.
 You need an unlocked bootloader, Magisk root and ADB. Put `Image.gz` and the modules file from the
 [releases page](https://github.com/NikosBikas/fullmoon-kernel/releases), or from your own build, in `artifacts/`.
 
-The current beta hasn't been booted on a tablet yet; an earlier build with the same kernel version has.
+Beta 2 runs on a real SM-T220. It hasn't had long-term use yet.
 
 ```bash
 ./tools/flash-on-device.sh artifacts/Image.gz

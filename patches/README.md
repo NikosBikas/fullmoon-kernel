@@ -5,7 +5,7 @@ Every `*.patch` here is applied in filename order, before configuration, on ever
 - `10-xhci-handshake-prototype.patch` fixes a header that no longer matches its function,
   which stops the build as soon as USB host support is enabled.
 
-Still wanted: a port of aircrack-ng's `rtl8812au` driver to this tree.
+The `rtl8812au` driver isn't a patch: `build/build.sh` fetches aircrack-ng's source at a fixed commit.
 
 The MediaTek Wi-Fi, Bluetooth and GPS drivers are built from source, so Samsung's
 prebuilt vendor modules aren't needed.
