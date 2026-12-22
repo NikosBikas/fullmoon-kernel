@@ -107,6 +107,8 @@ case "$PROFILE" in wifi|nethunter|full)
     # arm64 platform block instead of the desktop default
     sed -i -e 's/^CONFIG_PLATFORM_I386_PC = y/CONFIG_PLATFORM_I386_PC = n/' \
            -e 's/^CONFIG_PLATFORM_ARM64_RPI = n/CONFIG_PLATFORM_ARM64_RPI = y/' "$RTK/rtl8812au/Makefile"
+    # GCC-only warning switches: the kernel makes Clang reject unknown ones
+    sed -i -e '/-Wno-cast-function-type/d' -e '/-Wno-stringop-overread/d' "$RTK/rtl8812au/Makefile"
     # redeclared as int, but console.h says bool: a hard error with Clang. Unused here.
     sed -i '/^extern int console_suspend_enabled;/d' "$RTK/rtl8812au/os_dep/linux/usb_intf.c"
     touch "$RTK/rtl8812au/.fullmoon-$RTW_COMMIT"
@@ -197,6 +199,14 @@ fi
 
 # ---------------------------------------------------------------- build
 log "compile ($PROFILE oc=$OC llvm=${LLVM:-0} -j$JOBS)"
+# The vendored driver is the likeliest thing to break: build it first, fail in minutes.
+if [ -d "$WS/drivers/net/wireless/realtek/rtl8812au" ] && grep -q '^CONFIG_88XXAU=' "$OUT/.config"; then
+  log "compile rtl8812au first"
+  "${MAKE[@]}" -k drivers/net/wireless/realtek/rtl8812au/ 2>&1 | tee "$ROOT/driver.log" || {
+    log "rtl8812au failed:"; grep -E 'error:' "$ROOT/driver.log" | sort | uniq -c | sort -rn | head -60 || true
+    cp "$ROOT/driver.log" "$ART/build.log"; exit 1; }
+fi
+
 # -k: keep going after an error so ONE run surfaces every error, not just the first.
 BUILD_RC=0
 "${MAKE[@]}" -k 2>&1 | tee "$ROOT/build.log" || BUILD_RC=$?
