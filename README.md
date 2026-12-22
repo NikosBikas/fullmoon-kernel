@@ -5,7 +5,7 @@
 **A custom Linux 4.19.325 kernel for the Wi-Fi-only Samsung Galaxy Tab A7 Lite (SM-T220, `gta7litewifi`).**
 It adds in-kernel WireGuard, USB Wi-Fi drivers and the options Kali NetHunter needs. Magisk stays installed.
 
-[Project page](https://nikosbikas.github.io/fullmoon-kernel/) · [What works](#what-works) · [Profiles](#build-profiles) · [Build](#build) · [Flash](#flash) · [Tools](#tools)
+[**Download**](https://github.com/NikosBikas/fullmoon-kernel/releases) · [Project page](https://nikosbikas.github.io/fullmoon-kernel/) · [What works](#what-works) · [Profiles](#build-profiles) · [Build](#build) · [Flash](#flash) · [Tools](#tools)
 
 > [!WARNING]
 > This replaces the boot partition. A bad kernel can leave the tablet unable to boot, and
@@ -60,7 +60,10 @@ the profile has modules, `modules-<profile>.tar.gz`.
 
 ## Flash
 
-You need an unlocked bootloader, Magisk root and ADB.
+You need an unlocked bootloader, Magisk root and ADB. Put `Image.gz` and the modules file from the
+[releases page](https://github.com/NikosBikas/fullmoon-kernel/releases), or from your own build, in `artifacts/`.
+
+The current beta hasn't been booted on a tablet yet; an earlier build with the same kernel version has.
 
 ```bash
 ./tools/flash-on-device.sh artifacts/Image.gz

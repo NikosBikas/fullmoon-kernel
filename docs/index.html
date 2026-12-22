@@ -139,8 +139,8 @@ td:last-child,th:last-child{width:7.4em}td{font-size:16px}
 <div>
 <h1>FullMoon is a custom kernel for the Galaxy Tab A7 Lite</h1>
 <p>It turns the Wi-Fi SM-T220 into a small Linux field machine: WireGuard in the kernel, USB devices on the USB-C port, and drivers for Kali NetHunter. Magisk stays installed.</p>
-<div class="acts"><a class="btn main" href="#tested">See what works</a><a class="btn" href="#flash">Read the flashing steps</a></div>
-<p class="fine">Linux 4.19.325 for SM-T220 (<code>gta7litewifi</code>) only. The <a href="https://github.com/NikosBikas/fullmoon-kernel">source is on GitHub</a>.</p>
+<div class="acts"><a class="btn main" href="https://github.com/NikosBikas/fullmoon-kernel/releases">Download the beta</a><a class="btn" href="#flash">Read the flashing steps</a></div>
+<p class="fine">Linux 4.19.325 for SM-T220 (<code>gta7litewifi</code>) only. This beta hasn't been booted on a tablet yet; an earlier build has. The <a href="https://github.com/NikosBikas/fullmoon-kernel">source is on GitHub</a>.</p>
 </div>
 </section>
 
@@ -196,7 +196,7 @@ td:last-child,th:last-child{width:7.4em}td{font-size:16px}
 <div class="two">
 <div class="intro hold"><h2>Flashing and going back</h2><p class="warn"><strong>A bad kernel can leave the tablet unable to boot.</strong> Recovery then needs a Windows PC, Odin and Samsung's stock T220 firmware. Have all three ready, and the tablet in your hands, before every new build.</p><p class="soft">You need an SM-T220 with an unlocked bootloader, Magisk root and ADB. Unlocking erases the tablet and permanently trips Samsung Knox.</p><p class="soft">The script replaces only the kernel inside your current boot image, which is how Magisk survives. It saves a backup first and writes nothing until you type YES.</p></div>
 <ol class="steps">
-<li><h3>Swap the kernel</h3><p class="soft">Run this from the project folder with the <code>Image.gz</code> from your build.</p><div class="code"><pre tabindex="0">./tools/flash-on-device.sh artifacts/Image.gz</pre></div></li>
+<li><h3>Swap the kernel</h3><p class="soft">Clone the GitHub repo and put <code>Image.gz</code> and the modules file from the <a href="https://github.com/NikosBikas/fullmoon-kernel/releases">download page</a> in a folder called <code>artifacts</code> inside it. Then run this from the repo folder.</p><div class="code"><pre tabindex="0">./tools/flash-on-device.sh artifacts/Image.gz</pre></div></li>
 <li><h3>Reboot and check it</h3><p class="soft">The kernel reports its own profile and features.</p><div class="code"><pre tabindex="0">adb reboot
 adb wait-for-device shell su -c 'cat /proc/fullmoon'</pre></div></li>
 <li><h3>Add the driver modules</h3><p class="soft">For <code>wifi</code> and <code>nethunter</code>. Then load the module for your adapter.</p><div class="code"><pre tabindex="0">./tools/install-modules.sh artifacts/modules-nethunter.tar.gz
