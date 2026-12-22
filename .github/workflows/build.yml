@@ -1,0 +1,99 @@
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "feature profile"
+        type: choice
+        default: stock
+        options: [stock, base, wifi, nethunter, full]
+      overclock:
+        description: "apply overclock DT patch + fragment"
+        type: boolean
+        default: false
+      llvm:
+        description: "full LLVM toolchain (default: clang-compile + GNU-link)"
+        type: boolean
+        default: false
+  push:
+    paths: [ "config/**", "patches/**", "overclock/**", "build/**", ".github/workflows/build.yml" ]
+
+jobs:
+  kernel:
+    # 22.04, not -latest/24.04: MediaTek's tools/dct/DrvGen.py is python2-only and
+    # python2 was dropped from the 24.04 archive. 22.04 universe still ships it.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Install build deps
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          # ubuntu-latest already has: bc bison flex make gcc g++ python3 git rsync cpio zip unzip
+          # only these are actually missing:
+          need="libssl-dev libncurses-dev ccache kmod python2"
+          ok=0
+          for i in 1 2 3 4 5; do
+            echo "apt attempt $i…"
+            if sudo timeout 180 apt-get update -o Acquire::Retries=3 \
+                 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
+               && sudo timeout 240 apt-get install -y --no-install-recommends $need; then
+              ok=1; break
+            fi
+            sleep $((i*10))
+          done
+          [ "$ok" = 1 ] || { echo "apt failed 5x"; exit 1; }
+          for b in bc bison flex make gcc g++ ccache python2; do command -v $b >/dev/null || { echo "missing $b"; exit 1; }; done
+
+      # toolchains never change -> hard cache (saves the ~2GB clone every run)
+      - name: Cache toolchain
+        uses: actions/cache@v4
+        with:
+          path: toolchain
+          key: toolchain-clang-r416183b-v1
+
+      # (kernel source is re-cloned each run — ~1-2 min — to avoid stale vendored
+      #  drivers / shims when build.sh changes; ccache carries the compile savings)
+
+      - name: ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-${{ inputs.profile || 'stock' }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-${{ inputs.profile || 'stock' }}-
+            ccache-stock-
+
+      - name: Build
+        env:
+          PROFILE: ${{ inputs.profile || 'stock' }}
+          OC: ${{ inputs.overclock && '1' || '0' }}
+          LLVM: ${{ inputs.llvm && '1' || '0' }}
+          CCACHE_DIR: /home/runner/.ccache
+          CCACHE_MAXSIZE: "5G"
+          CCACHE_COMPRESS: "1"
+          USE_CCACHE: "1"
+        run: |
+          export PATH="/usr/lib/ccache:$PATH"
+          ccache -z || true
+          bash build/build.sh
+          ccache -s || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fullmoon-${{ inputs.profile || 'stock' }}${{ inputs.overclock && '-oc' || '' }}
+          path: |
+            artifacts/**
+          if-no-files-found: warn
+          retention-days: 30

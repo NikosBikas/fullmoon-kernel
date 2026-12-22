@@ -1,0 +1,10 @@
+# FullMoon :: vermagic, applied to every profile, first.
+#
+# Keeps the release suffix identical to Samsung's firmware. The Wi-Fi, Bluetooth and
+# GPS drivers are built from source, so the prebuilt vendor modules aren't needed.
+
+CONFIG_LOCALVERSION="-28847731-abT220XXU8EXH2"
+# CONFIG_LOCALVERSION_AUTO is not set
+CONFIG_MODVERSIONS=y
+CONFIG_MODULE_FORCE_LOAD=y
+CONFIG_MODULE_FORCE_UNLOAD=y

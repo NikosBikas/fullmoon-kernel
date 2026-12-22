@@ -1,0 +1,35 @@
+From: FullMoon Kernel
+Subject: usb: xhci: fix stale xhci_handshake() prototype
+
+xhci.c defines xhci_handshake() with a `u64 timeout_us` last parameter
+(the readl_poll_timeout_atomic conversion), but xhci.h's declaration was
+never updated to match and still says `int usec`. Every profile that
+enables CONFIG_USB_XHCI_HCD (wifi/nethunter/full, for the external USB
+adapter monitor/injection drivers) hits this as a hard compile error:
+
+  drivers/usb/host/xhci.c:69:5: error: conflicting types for 'xhci_handshake'
+  int xhci_handshake(void __iomem *ptr, u32 mask, u32 done, u64 timeout_us)
+      ^
+  drivers/usb/host/xhci.h:2092:5: note: previous declaration is here
+  int xhci_handshake(void __iomem *ptr, u32 mask, u32 done, int usec);
+      ^
+
+Mechanical fix: widen the declaration to match the real definition. Every
+call site in-tree (xhci.c, xhci-hub.c, xhci-ring.c, xhci-dbgcap.c) passes
+a small positive timeout constant, so the int->u64 widening changes
+nothing at any call site -- this was never reachable before because
+nothing in this tree enabled XHCI_HCD until FullMoon's usb-wifi fragment
+did (needed for the external USB adapter host controller, MT8768 =
+XHCI-MTK, not dwc3).
+
+--- a/drivers/usb/host/xhci.h
++++ b/drivers/usb/host/xhci.h
+@@ -2089,7 +2089,7 @@
+
+ /* xHCI host controller glue */
+ typedef void (*xhci_get_quirks_t)(struct device *, struct xhci_hcd *);
+-int xhci_handshake(void __iomem *ptr, u32 mask, u32 done, int usec);
++int xhci_handshake(void __iomem *ptr, u32 mask, u32 done, u64 timeout_us);
+ int xhci_handshake_check_state(struct xhci_hcd *xhci,
+ 		void __iomem *ptr, u32 mask, u32 done, int usec);
+ void xhci_quiesce(struct xhci_hcd *xhci);

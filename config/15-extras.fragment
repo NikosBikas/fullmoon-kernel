@@ -1,0 +1,48 @@
+# FullMoon :: extras  — low-risk perf / memory / dev quality-of-life. base+ profiles.
+
+# --- TCP: BBR + fair queueing (better WG-tunnel throughput & latency) ---
+CONFIG_TCP_CONG_ADVANCED=y
+CONFIG_TCP_CONG_BBR=y
+CONFIG_TCP_CONG_CUBIC=y
+CONFIG_DEFAULT_BBR=y
+CONFIG_DEFAULT_TCP_CONG="bbr"
+CONFIG_NET_SCH_CAKE=y
+CONFIG_NET_SCH_FQ=y
+CONFIG_NET_SCH_FQ_CODEL=y
+CONFIG_NET_SCH_HTB=y
+CONFIG_NET_SCH_NETEM=y
+CONFIG_NET_SCH_INGRESS=y
+CONFIG_NET_CLS_ACT=y
+CONFIG_NET_ACT_MIRRED=y
+
+# --- memory: KSM dedup + PSI (modern lmkd) + zswap (for a future SD swapfile) ---
+CONFIG_KSM=y
+CONFIG_PSI=y
+# CONFIG_PSI_DEFAULT_DISABLED is not set
+CONFIG_ZSWAP=y
+CONFIG_ZPOOL=y
+CONFIG_ZBUD=y
+CONFIG_Z3FOLD=y
+
+# --- I/O scheduler: BFQ (interactivity) + Kyber, pick at runtime ---
+CONFIG_IOSCHED_BFQ=y
+CONFIG_BFQ_GROUP_IOSCHED=y
+CONFIG_MQ_IOSCHED_KYBER=y
+CONFIG_MQ_IOSCHED_DEADLINE=y
+
+# --- eBPF: JIT on (fast bpftrace / tcpdump filters) ---
+CONFIG_BPF_SYSCALL=y
+CONFIG_BPF_JIT=y
+CONFIG_BPF_JIT_ALWAYS_ON=y
+CONFIG_BPF_EVENTS=y
+CONFIG_CGROUP_BPF=y
+
+# --- build kernel modules / eBPF ON-DEVICE (Kali chroot) with no source tree ---
+CONFIG_IKHEADERS=m
+
+# --- misc ---
+CONFIG_TASKSTATS=y
+CONFIG_TASK_DELAY_ACCT=y
+CONFIG_TASK_XACCT=y
+CONFIG_TASK_IO_ACCOUNTING=y
+CONFIG_SCHEDSTATS=y

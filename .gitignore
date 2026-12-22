@@ -1,0 +1,25 @@
+# build workspace
+/kernel/
+/toolchain/
+/out/
+/AnyKernel3/
+*.o
+*.ko
+build.log
+
+# stock boot image the user drops in for boot.tar packaging (keep it out of git unless you choose to add it)
+/stock/boot.img
+/stock/*.img
+/stock/*.lz4
+/stock/*.tar
+/stock/*.tar.md5
+
+# artifacts
+/artifacts/
+*.zip
+Image
+Image.gz
+Image.gz-dtb
+
+# device boot backups pulled by tools/flash-on-device.sh
+/boot-backup-*.img

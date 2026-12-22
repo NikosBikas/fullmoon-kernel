@@ -1,0 +1,88 @@
+# FullMoon :: wifi/nethunter — external USB Wi-Fi adapter support on top of
+# gta7litewifi_defconfig (LOS ot8 base). That defconfig disables USB host
+# entirely and explicitly turns off every wireless vendor submenu
+# (`# CONFIG_WLAN_VENDOR_* is not set` — a phone/tablet only needs its
+# internal combo chip). Every driver block below needs BOTH its vendor gate
+# turned back on AND the driver symbol itself selected, or Kconfig hides the
+# driver symbol entirely (looks like it doesn't exist in .config, not like
+# it's merely unselected).
+
+# ---- USB HOST / OTG (MT8768 = XHCI-MTK + MTU3 DRD; NOT dwc3) ----
+# Without this, NOTHING you plug into the USB-C port attaches. This is the key fix.
+CONFIG_USB=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_XHCI_MTK=y
+CONFIG_USB_XHCI_PLATFORM=y
+CONFIG_USB_MTU3=y
+CONFIG_USB_MTU3_DRD=y
+CONFIG_USB_MTU3_HOST=y
+CONFIG_USB_OTG=y
+CONFIG_USB_ANNOUNCE_NEW_DEVICES=y
+CONFIG_USB_DEFAULT_PERSIST=y
+CONFIG_NOP_USB_XCEIV=y
+CONFIG_USB_GADGET=y
+CONFIG_USB_HID=y
+CONFIG_HIDRAW=y
+CONFIG_USB_HIDDEV=y
+
+# ---- Realtek RTL8812AU/21AU/8814AU (dual-band Alfa AWUS036AC/ACH/ACM) ----
+# NOT in this tree (no drivers/.../rtl8812au dir, mainline never carried it) --
+# needs vendoring from aircrack-ng/rtl8812au + the mac80211 injection patch.
+# Deliberately left unset (setting it is a harmless no-op on an unknown Kconfig
+# symbol) as a marker of the still-pending work.
+# CONFIG_88XXAU=m
+
+# ---- Realtek rtl8xxxu (RTL8188EU/8192EU/8723BU) ----
+CONFIG_WLAN_VENDOR_REALTEK=y
+CONFIG_RTL8XXXU=m
+CONFIG_RTL8XXXU_UNTESTED=y
+
+# ---- Ralink rt2800usb (RT3070/3370/5370/5372 — the most common cheap Alfas) ----
+CONFIG_WLAN_VENDOR_RALINK=y
+CONFIG_RT2X00=m
+CONFIG_RT2X00_LIB=m
+CONFIG_RT2X00_LIB_USB=m
+CONFIG_RT2X00_LIB_FIRMWARE=y
+CONFIG_RT2X00_LIB_CRYPTO=y
+CONFIG_RT2800_LIB=m
+CONFIG_RT2800USB=m
+CONFIG_RT2800USB_RT33XX=y
+CONFIG_RT2800USB_RT35XX=y
+CONFIG_RT2800USB_RT3573=y
+CONFIG_RT2800USB_RT53XX=y
+CONFIG_RT2800USB_RT55XX=y
+CONFIG_RT2800USB_UNKNOWN=y
+
+# ---- MediaTek mt76 USB (mt76x0u / mt76x2u) ----
+CONFIG_WLAN_VENDOR_MEDIATEK=y
+CONFIG_MT76_CORE=m
+CONFIG_MT76_USB=m
+CONFIG_MT76x02_LIB=m
+CONFIG_MT76x02_USB=m
+CONFIG_MT76x0_COMMON=m
+CONFIG_MT76x0U=m
+CONFIG_MT76x2_COMMON=m
+CONFIG_MT76x2U=m
+
+# ---- Realtek RTL8712U/RTL8192SU (older chip gen, e.g. D-Link DWA-130 and a
+# lot of unbranded 0bda:8172 dongles -- distinct driver+id-table from the
+# rtl8192cu/rtl8188cu family above, staging tree, CONFIG_STAGING=y already on)
+CONFIG_R8712U=m
+
+# ---- misc adapters + serial dongles (for HW hacking) ----
+CONFIG_RTL8192CU=m                 # gated by WLAN_VENDOR_REALTEK above
+CONFIG_WLAN_VENDOR_ZYDAS=y
+CONFIG_ZD1211RW=m
+CONFIG_WLAN_VENDOR_INTERSIL=y
+CONFIG_P54_COMMON=m
+CONFIG_P54_USB=m
+CONFIG_USB_NET_RNDIS_WLAN=m
+CONFIG_USB_SERIAL=y
+CONFIG_USB_SERIAL_GENERIC=y
+CONFIG_USB_SERIAL_CP210X=m
+CONFIG_USB_SERIAL_CH341=m
+CONFIG_USB_SERIAL_PL2303=m
+CONFIG_USB_SERIAL_FTDI_SIO=m
+
+# ---- 802.11 test radio (no hardware needed to smoke-test monitor mode) ----
+CONFIG_MAC80211_HWSIM=m

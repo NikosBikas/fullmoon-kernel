@@ -1,0 +1,43 @@
+# FullMoon :: nethunter  — extras on top of gta7litewifi_defconfig
+# (that defconfig already sets USB_CONFIGFS_F_HID / RNDIS / MASS_STORAGE)
+
+# ---- round out the USB gadget set ----
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_F_FS=y
+CONFIG_USB_CONFIGFS_ECM=y
+CONFIG_USB_CONFIGFS_EEM=y
+CONFIG_USB_CONFIGFS_ACM=y
+CONFIG_USB_CONFIGFS_SERIAL=y
+CONFIG_USB_CONFIGFS_NCM=y
+CONFIG_USB_F_HID=y
+CONFIG_USB_F_MASS_STORAGE=y
+CONFIG_USB_F_FS=y
+
+# ---- standalone legacy HID gadget (BadUSB), as a module loaded on-demand ----
+# Deliberately NOT the configfs f_hid.c path (CONFIG_USB_CONFIGFS_F_HID above) --
+# adding a function to Android's live g1 gadget via configfs hits an EPERM deep
+# in fs/configfs/symlink.c's allow_link/get_target path that survived SELinux
+# permissive + stopping the vendor USB HAL + kprobe tracing. g_hid.ko instead registers itself directly against the UDC via
+# usb_gadget_probe_driver() -- a completely different bind path that never
+# touches configfs at all. Usage: unbind g1 first (frees the UDC), insmod
+# g_hid.ko, /dev/hidg0 appears; rmmod + rebind g1 to restore normal Android USB.
+CONFIG_USB_G_HID=m
+
+# ---- Samsung file-integrity / exec-policy hooks that block chroot tooling ----
+# (RKP/KDP/UH deliberately NOT touched here; they can brick.)
+# CONFIG_SECURITY_DEFEX is not set
+# CONFIG_PROCA is not set
+# CONFIG_FIVE is not set
+# CONFIG_FIVE_PA_FEATURE is not set
+# CONFIG_INTEGRITY is not set
+# CONFIG_IMA is not set
+
+# ---- tracing / bpf for tooling ----
+CONFIG_BPF_SYSCALL=y
+CONFIG_KPROBES=y
+CONFIG_KPROBE_EVENTS=y
+CONFIG_UPROBE_EVENTS=y
+CONFIG_FTRACE=y
+CONFIG_FUNCTION_TRACER=y
+CONFIG_PACKET_DIAG=y
+CONFIG_NETLINK_DIAG=y

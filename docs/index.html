@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FullMoon Kernel</title>
+<meta name="claude:search" content="Project page for FullMoon, a custom Linux 4.19 kernel for the Samsung Galaxy Tab A7 Lite Wi-Fi (SM-T220). Lists what has been tested on the tablet, supported USB Wi-Fi adapters, build profiles, and flashing and recovery steps. Dark night page led by a large moon drawn from hex characters. An Android custom kernel or NetHunter kernel landing page.">
+<meta name="description" content="A custom Linux 4.19 kernel for the Samsung Galaxy Tab A7 Lite Wi-Fi (SM-T220), with in-kernel WireGuard, USB host and NetHunter drivers.">
+<meta name="theme-color" content="#0b0b10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f3f3f8'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%238787af'/%3E%3Ccircle cx='20' cy='20' r='3' fill='%238787af'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0b10;--ink:#f3f3f8;--soft:#b4b4cb;--line:#33334a;--glow:#afffff;--gut:max(5vw,16px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(56px,8vw,112px) max(var(--gut),calc((100% - 1240px)/2))}
+.lit{background:#ececf4;color:#14141d;--ink:#14141d;--soft:#4b4b66;--line:#bdbdd2;--glow:#14141d}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1{font-size:clamp(36px,4.6vw,60px);line-height:1.03;letter-spacing:-.025em;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.02em;font-weight:600;max-width:20ch;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;font-weight:600}
+p{max-width:62ch;text-wrap:pretty}
+.soft{color:var(--soft)}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em}
+code{overflow-wrap:anywhere}
+nav{position:absolute;inset:0 0 auto;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(var(--gut),calc((100% - 1240px)/2))}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+nav a:hover{text-decoration:underline}
+nav b{font-weight:600;font-size:19px}
+nav div{display:flex;gap:clamp(14px,2.4vw,32px)}
+.hero{position:relative;overflow:hidden;min-height:min(100svh,900px);display:flex;align-items:center;padding-block:104px 64px}
+.hero>div{position:relative;z-index:1;width:min(100%,540px);display:grid;gap:24px}
+.hero p{font-size:19px;color:var(--soft)}
+#moon{position:absolute;top:calc(50% + 24px);left:calc(max(var(--gut),(100% - 1240px)/2) + 570px);width:min(56vw,740px);aspect-ratio:1;transform:translateY(-50%)}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid var(--ink);text-decoration:none;font-weight:500;transition:background .15s,color .15s}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--glow);border-color:var(--glow);color:var(--bg)}
+.head{display:grid;gap:16px;margin-bottom:clamp(32px,5vw,64px)}
+.proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,4vw,56px) clamp(24px,6vw,96px)}
+.proof strong{display:block;font-size:clamp(28px,3.4vw,44px);line-height:1.1;letter-spacing:-.02em;font-weight:600;margin-bottom:12px}
+.report{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);margin-top:clamp(40px,6vw,80px)}
+.report .head{margin:0;align-content:start}
+.report pre{background:#0b0b10;color:#f3f3f8;border-radius:10px;padding:24px;font-size:13px;line-height:1.4}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
+.split .head{margin:0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
+td code{white-space:nowrap}
+th{font-weight:500;color:var(--soft);font-size:15px}
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(24px,4vw,64px)}
+.kit h3{margin-bottom:8px}
+.prof>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.prof dt{font:600 18px "JetBrains Mono",monospace}
+.bar{grid-column:2;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+ol{padding-left:1.4em;display:grid;gap:20px}
+ol li{padding-left:8px}
+ol li::marker{font-weight:600}
+.code{display:flex;align-items:flex-start;margin-top:12px;background:#1b1b28;color:#f3f3f8;border-radius:10px}
+pre{flex:1;margin:0;padding:18px;overflow-x:auto;line-height:1.6;font-size:14px}
+.code button{flex:none;margin:8px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#33334a;color:#f3f3f8;font:500 14px "Instrument Sans",sans-serif;cursor:pointer}
+.code button:hover{background:#4b4b66}
+.warn{background:var(--glow);color:#0b0b10;padding-block:clamp(32px,4vw,56px)}
+.warn p{font-size:clamp(19px,2vw,24px);line-height:1.4;max-width:60ch}
+footer{display:grid;gap:14px;font-size:15px;color:var(--soft)}
+@media(max-width:860px){
+.hero{display:block;min-height:0;padding-top:76px;padding-bottom:56px}
+#moon{position:static;display:block;width:min(100%,460px);margin:0 auto 32px;transform:none}
+.hero>div{width:auto}
+.split,.kit,.report{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+nav div a:nth-child(2){display:none}
+.proof{grid-template-columns:minmax(0,1fr)}
+.prof>div{grid-template-columns:minmax(0,1fr)}.bar{grid-column:1}
+table{font-size:15px}th,td{padding-right:10px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a href="#top"><b>FullMoon</b></a><div><a href="#adapters">Adapters</a><a href="#profiles">Profiles</a><a href="#flash">Flashing</a><a href="https://github.com/NikosBikas/fullmoon-kernel">GitHub</a></div></nav>
+<main id="top">
+<section class="band hero">
+<canvas id="moon" role="img" aria-label="A full moon drawn from the hex bytes that spell FULLMOON"></canvas>
+<div>
+<h1>A custom kernel for the Galaxy Tab A7 Lite</h1>
+<p>FullMoon turns the Wi-Fi SM-T220 into a small Linux field machine: WireGuard in the kernel, USB devices on the USB-C port, and drivers for Kali NetHunter. Magisk stays installed.</p>
+<div class="acts"><a class="btn main" href="#tested">See what works</a><a class="btn" href="#flash">Read the flashing steps</a></div>
+<p style="font-size:15px">Linux 4.19.325 for SM-T220 (<code>gta7litewifi</code>) only. The <a href="https://github.com/NikosBikas/fullmoon-kernel">source is on GitHub</a>.</p>
+</div>
+</section>
+
+<section class="band lit" id="tested">
+<div class="head"><h2>Tested on a real tablet</h2><p class="soft">Checked on an SM-T220 between September and December 2026. Features outside this section are compiled in, but not confirmed on hardware.</p></div>
+<div class="proof">
+<div><strong>WireGuard at boot</strong><p>The tunnel runs in the kernel, with no VPN app process. In the September test it came up by itself about 90 seconds after a cold reboot.</p></div>
+<div><strong>USB-C host mode</strong><p>Devices on an OTG hub are detected. A Realtek RTL8152 Ethernet adapter came up as <code>eth0</code>.</p></div>
+<div><strong>Built-in Wi-Fi</strong><p>The MediaTek driver is compiled from source with the kernel, so it doesn't depend on Samsung's prebuilt modules.</p></div>
+<div><strong>2.3 GHz when awake</strong><p>An optional script holds both CPU clusters at their stock maximum, 2301 and 1800 MHz, while the screen is on. They scale down again when it sleeps.</p></div>
+</div>
+<div class="report"><div class="head"><h3>What the kernel says about itself</h3><p class="soft">This is <code>/proc/fullmoon</code>, read from the running tablet on 22 December 2026.</p><p class="soft">Crash logging works too: the previous boot's console log was still there after a restart, so a failed boot can be diagnosed later.</p></div><pre tabindex="0" aria-label="Output of /proc/fullmoon">                _.-"""-._                FullMoon Kernel
+              .'         '.              ----------------
+             /   0x46 0x55  \             device : Galaxy Tab A7 Lite
+            |   0x4C 0x4C     |                     SM-T220 / gta7litewifi
+            |   0x4D 0x4F     |            kernel : 4.19.325-28847731-abT220XXU8EXH2
+            |   0x4F 0x4E     |            profil : nethunter
+             \   F U L L    /             build  : #1 SMP PREEMPT Fri Sep 4 17:49:41 UTC 2026
+              '. M O O N  .'
+                '-._____.-'              "the moon is a harsh mistress"
+
+features  (full set: /proc/config.gz)
+  wireguard  : in-kernel
+  mac80211   : yes
+  wext       : yes
+  usb host   : xhci
+  hid gadget : yes
+  rtl8812au  : -
+  ath9k-htc  : -
+  rt2800usb  : yes
+  mt76 usb   : yes
+  ksm        : yes
+  psi        : yes
+  zswap      : yes
+  bpf jit    : always-on
+  pstore ram : armed</pre></div>
+</section>
+
+<section class="band" id="adapters">
+<div class="split">
+<div class="head"><h2>USB Wi-Fi adapters</h2><p class="soft">The tablet's own radio stays on its normal connection while a USB adapter does the testing. Match your adapter by chipset, since brands change chips between revisions.</p><p class="soft">These drivers build as modules. Monitor mode and packet injection haven't been confirmed on this tablet with any of them.</p><p><strong>RTL8812AU, RTL8821AU and RTL8814AU don't work yet.</strong> That driver still has to be ported to this kernel, which rules out many dual-band Alfa adapters.</p></div>
+<table><thead><tr><th>Chipset</th><th>Module</th></tr></thead><tbody>
+<tr><td>Ralink RT3070, RT3370, RT5370, RT5372</td><td><code>rt2800usb</code></td></tr>
+<tr><td>MediaTek MT76x0U</td><td><code>mt76x0</code></td></tr>
+<tr><td>MediaTek MT76x2U</td><td><code>mt76x2u</code></td></tr>
+<tr><td>Realtek RTL8188CU, RTL8192CU</td><td><code>rtl8192cu</code></td></tr>
+<tr><td>Realtek RTL8192EU, RTL8723BU</td><td><code>rtl8xxxu</code></td></tr>
+<tr><td>Realtek RTL8712U, RTL8192SU</td><td><code>r8712u</code></td></tr>
+<tr><td>ZyDAS ZD1211</td><td><code>zd1211rw</code></td></tr>
+<tr><td>Intersil Prism54</td><td><code>p54usb</code></td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="head"><h2>Also compiled in</h2></div>
+<div class="kit">
+<div><h3>Networking</h3><p class="soft">BBR congestion control, which Android leaves on cubic until you switch it. Also CAKE and FQ-CoDel queues, nftables, TPROXY, VXLAN, macvlan and VRF.</p></div>
+<div><h3>Memory and storage</h3><p class="soft">zstd as an option for zram (lz4 is the default), zswap, KSM and pressure stall information, plus the BFQ and Kyber I/O schedulers.</p></div>
+<div><h3>USB gadget</h3><p class="soft">HID keyboard, mass storage, serial and Ethernet functions, with a standalone HID module that loads on demand.</p></div>
+<div><h3>Radio and vehicle buses</h3><p class="soft">RTL-SDR, HackRF and Airspy receivers, external Bluetooth adapters, and CAN bus through gs_usb, Kvaser or slcan.</p></div>
+<div><h3>Disks and shares</h3><p class="soft">CIFS, NFS, NTFS, ISO and UDF, with dm-crypt and network block devices.</p></div>
+<div><h3>Tracing and development</h3><p class="soft">eBPF with the JIT always on, kprobes, ftrace, and kernel headers for building modules on the tablet.</p></div>
+</div>
+</section>
+
+<section class="band lit" id="profiles">
+<div class="split">
+<div class="head"><h2>Pick a build profile</h2><p class="soft">Each profile contains the one above it. Start with <code>stock</code>, confirm the tablet boots, then move up.</p><p class="soft">There is no overclock. A <code>full</code> profile is reserved for one, but its frequency tables aren't written, so today it builds the same kernel as <code>nethunter</code>.</p></div>
+<dl class="prof">
+<div><dt>stock</dt><dd>The LineageOS 21 device kernel with FullMoon's boot banner. A baseline for checking that the tablet boots.</dd><div class="bar"><i style="width:25%"></i></div></div>
+<div><dt>base</dt><dd>Adds WireGuard, the network and memory options and crash logging.</dd><div class="bar"><i style="width:50%"></i></div></div>
+<div><dt>wifi</dt><dd>Adds the USB Wi-Fi adapters and USB serial converters.</dd><div class="bar"><i style="width:75%"></i></div></div>
+<div><dt>nethunter</dt><dd>Adds the full gadget set, SDR, CAN, Bluetooth, network filesystems and tracing. 148 loadable modules.</dd><div class="bar"><i style="width:100%"></i></div></div>
+</dl>
+</div>
+</section>
+
+<section class="band warn" id="flash"><p><strong>A bad kernel can leave the tablet unable to boot.</strong> Recovery then needs a Windows PC, Odin and Samsung's stock T220 firmware. Have all three ready, and the tablet in your hands, before every new build.</p></section>
+
+<section class="band">
+<div class="split">
+<div class="head"><h2>Flashing and going back</h2><p class="soft">You need an SM-T220 with an unlocked bootloader, Magisk root and ADB. Unlocking erases the tablet and permanently trips Samsung Knox.</p><p class="soft">The script replaces only the kernel inside your current boot image, which is how Magisk survives. It saves a backup first and writes nothing until you type YES.</p></div>
+<ol>
+<li><h3>Swap the kernel</h3><p class="soft">Run this from the project folder with the <code>Image.gz</code> from your build.</p><div class="code"><pre>./tools/flash-on-device.sh artifacts/Image.gz</pre></div></li>
+<li><h3>Reboot and check it</h3><p class="soft">The kernel reports its own profile and features.</p><div class="code"><pre>adb reboot
+adb wait-for-device shell su -c 'cat /proc/fullmoon'</pre></div></li>
+<li><h3>Add the driver modules</h3><p class="soft">For <code>wifi</code> and <code>nethunter</code>. Then load the module for your adapter.</p><div class="code"><pre>./tools/install-modules.sh artifacts/modules-nethunter.tar.gz
+./tools/load-usb-wifi.sh rt2800usb</pre></div></li>
+<li><h3>If something is wrong</h3><p class="soft">While ADB still answers, write the backup back, using the file name the script printed. If ADB doesn't answer, flash the stock firmware with Odin.</p><div class="code"><pre>adb shell "su -c 'dd if=/sdcard/boot-backup-NUMBER.img of=/dev/block/by-name/boot'"</pre></div></li>
+</ol>
+</div>
+</section>
+
+<section class="band lit">
+<div class="split">
+<div class="head"><h2>Built in CI from LineageOS source</h2></div>
+<div style="display:grid;gap:16px"><p>FullMoon starts from the gta7lite project's <a href="https://github.com/gta7lite/android_kernel_samsung_ot8/tree/lineage-21">LineageOS 21 kernel</a> and adds configuration, a small patch set and the tools on this page. GitHub Actions compiles it with Clang 12 in roughly 20 minutes.</p><p>SELinux enforcement is left alone: no profile ships a permissive kernel.</p><div class="code"><pre>PROFILE=nethunter ./build/build.sh</pre></div></div>
+</div>
+</section>
+</main>
+<footer class="band" style="padding-block:48px">
+<p>FullMoon Kernel by Nikos Bikas. Licensed under GPL-2.0, like the Linux kernel it's built from. Thanks to the gta7lite and LineageOS developers.</p>
+<p>Use the security tools only on hardware and networks you own or have permission to test. This is an independent project, not affiliated with Samsung, and comes with no warranty.</p>
+</footer>
+<script>
+{
+// The moon: every cell is a hex digit of "FULLMOON", lit by a simple map of the near side.
+const c=document.getElementById('moon'),g=c.getContext('2d'),HEX='46554C4C4D4F4F4E',N=64;
+// maria and craters: x, y, rx, ry, depth (unit disc, y down)
+const maria=[[-.3,-.46,.29,.22,.62],[.18,-.36,.2,.17,.6],[.36,-.1,.24,.17,.66],[.68,-.27,.11,.09,.62],[.6,.1,.13,.2,.5],[.4,.23,.11,.12,.45],[-.62,-.08,.26,.42,.55],[-.24,.32,.23,.16,.45],[-.56,.38,.12,.11,.55],[-.02,-.76,.4,.05,.4],[-.3,-.08,.2,.14,.38]];
+const spots=[[-.12,.68,.07],[-.32,-.16,.055],[-.6,-.13,.035]];
+const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+const lum=(x,y)=>{
+  const r=Math.hypot(x,y);if(r>1)return 0;
+  let v=.97-.36*r**6;
+  let dark=0;
+  for(const [a,b,p,q,d] of maria){const e=Math.hypot((x-a)/p,(y-b)/q)+(hash(Math.round(x*22),Math.round(y*22))-.5)*.3;dark=Math.max(dark,d*Math.min(1,Math.max(0,(1.15-e)*3)))}
+  v*=1-dark;
+  for(const [a,b,s] of spots){const e=Math.hypot(x-a,y-b);if(e<s)v=1;else if(e<s*5)v+=.22*(1-e/(s*5))}
+  const dx=x+.12,dy=y-.68,ang=Math.atan2(dy,dx),d=Math.hypot(dx,dy);
+  if(d<.9&&Math.cos(ang*9)>.93)v+=.16*(1-d/.9);
+  return Math.min(1,v*(.88+.16*hash(x*91,y*57)));
+};
+const cells=[];
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,y=(j+.5)/N*2-1,v=lum(x*1.03,y*1.03);if(v)cells.push([i,j,v,HEX[(j*N+i)%16],hash(i,j)])}
+const A=[62,62,96],B=[135,135,175],C=[255,255,255];
+const mix=v=>{const [p,q,t]=v<.5?[A,B,v*2]:[B,C,v*2-1];return `rgb(${p.map((n,k)=>Math.round(n+(q[k]-n)*t))})`};
+let size=0;
+const draw=t=>{
+  const w=c.width,s=w/N;g.clearRect(0,0,w,w);
+  g.font=`600 ${s*1.28}px "JetBrains Mono",ui-monospace,Menlo,monospace`;g.textAlign='center';g.textBaseline='middle';
+  for(const [i,j,v,h,n] of cells){const on=t>=n;g.fillStyle=on?mix(v):'#33334a';if(on){g.globalAlpha=.12+.5*v*v;g.fillRect(i*s,j*s,s+.5,s+.5);g.globalAlpha=1}g.fillText(on?h:HEX[Math.floor(Math.random()*16)],(i+.5)*s,(j+.5)*s)}
+};
+let t=1,raf=0;
+const fit=()=>{const w=Math.round(c.clientWidth*Math.min(2,devicePixelRatio||1));if(w&&w!==size){size=c.width=c.height=w;draw(t)}};
+const ro=new ResizeObserver(fit);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!document.hidden){
+  t=.35;const t0=performance.now();
+  const step=now=>{t=Math.min(1,.35+(now-t0)/1100);draw(t);if(t<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+fit();ro.observe(c);
+document.fonts?.ready.then(()=>draw(t));
+
+for(const box of document.querySelectorAll('.code')){
+  const b=document.createElement('button');b.type='button';b.textContent='Copy';b.setAttribute('aria-live','polite');
+  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(box.querySelector('pre').textContent);b.textContent='Copied'}catch{b.textContent='Select it'}setTimeout(()=>b.textContent='Copy',1600)});
+  box.append(b);
+}
+}
+</script>
+</body>
+</html>

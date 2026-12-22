@@ -1,0 +1,22 @@
+# FullMoon :: overclock profile  — Kconfig side only (the real OC lives in the DT patch)
+# HIGH RISK: thermals + stability. Applied only when the build is run with OC=1,
+# together with overclock/*.patch (device-tree OPP tables).
+
+CONFIG_CPU_FREQ=y
+CONFIG_CPU_FREQ_STAT=y
+CONFIG_CPU_FREQ_GOV_PERFORMANCE=y
+CONFIG_CPU_FREQ_GOV_POWERSAVE=y
+CONFIG_CPU_FREQ_GOV_USERSPACE=y
+CONFIG_CPU_FREQ_GOV_ONDEMAND=y
+CONFIG_CPU_FREQ_GOV_CONSERVATIVE=y
+CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y
+
+# expose more thermal headroom knobs to userspace (trip points still enforced)
+CONFIG_THERMAL_WRITABLE_TRIPS=y
+CONFIG_THERMAL_GOV_USER_SPACE=y
+
+# GPU (Mali) devfreq governors
+CONFIG_PM_DEVFREQ=y
+CONFIG_DEVFREQ_GOV_PERFORMANCE=y
+CONFIG_DEVFREQ_GOV_USERSPACE=y
+CONFIG_DEVFREQ_GOV_SIMPLE_ONDEMAND=y

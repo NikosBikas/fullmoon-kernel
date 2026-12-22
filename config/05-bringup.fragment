@@ -1,0 +1,31 @@
+# FullMoon :: bringup  — applied to EVERY non-stock profile.
+# Purpose: never fly blind. Read why the last boot died without Odin.
+
+# --- ramoops / pstore: console + panic survive a reboot ---
+# After a bad boot: flash stock back, then `cat /sys/fs/pstore/console-ramoops`.
+# The device tree already reserves the memory this needs (confirmed on an SM-T220).
+CONFIG_PSTORE=y
+CONFIG_PSTORE_DEFLATE_COMPRESS=y
+CONFIG_PSTORE_CONSOLE=y
+CONFIG_PSTORE_PMSG=y
+CONFIG_PSTORE_FTRACE=y
+CONFIG_PSTORE_RAM=y
+
+# --- fail soft, not hard ---
+CONFIG_PANIC_TIMEOUT=10
+# CONFIG_PANIC_ON_OOPS is not set
+CONFIG_MAGIC_SYSRQ=y
+CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1
+CONFIG_MAGIC_SYSRQ_SERIAL=y
+
+# --- runtime debug knobs on; kernel-image debuginfo off (much faster CI builds) ---
+CONFIG_DYNAMIC_DEBUG=y
+# CONFIG_DEBUG_INFO is not set
+CONFIG_KALLSYMS=y
+CONFIG_KALLSYMS_ALL=y
+
+# --- expose the running config; version string is pinned by 00-vermagic ---
+# (LOCALVERSION matches the stock firmware, see 00-vermagic;
+#  FullMoon identity lives in the dmesg banner and /proc/fullmoon instead)
+CONFIG_IKCONFIG=y
+CONFIG_IKCONFIG_PROC=y

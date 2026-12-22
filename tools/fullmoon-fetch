@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# fullmoon-fetch — replaces the Android robot in neofetch with an animated
+# FullMoon icon, then hands off to neofetch for the real system-info panel.
+#
+#   install (Termux):  cp tools/fullmoon-fetch $PREFIX/bin/  &&  chmod +x $PREFIX/bin/fullmoon-fetch
+#   then in ~/.bashrc:  alias neofetch=fullmoon-fetch
+#                       fullmoon-fetch --no-anim      # run on every new shell
+#
+#   fullmoon-fetch            full: materialise animation + neofetch
+#   fullmoon-fetch --no-anim  skip the animation
+#   fullmoon-fetch --logo     print just the static moon art and exit
+#   any other args are passed straight through to neofetch
+set -u
+
+ANIM=1 LOGO_ONLY=0
+NF_ARGS=()
+for a in "$@"; do
+  case "$a" in
+    --no-anim) ANIM=0 ;;
+    --logo)    LOGO_ONLY=1 ;;
+    *)         NF_ARGS+=("$a") ;;
+  esac
+done
+[ -t 1 ] || ANIM=0
+
+C_LIT=$'\033[38;5;231m'    # bright moonlight
+C_MID=$'\033[38;5;103m'    # soft limb
+C_MARIA=$'\033[38;5;60m'   # dark maria / craters
+C_GLOW=$'\033[38;5;159m'
+C_GLITCH=$'\033[38;5;66m'
+R=$'\033[0m'
+[ -t 1 ] || { C_LIT= C_MID= C_MARIA= C_GLOW= C_GLITCH= R=; }
+
+# ---- the moon: shaded disc, '@' = maria, ':' = limb shade, '.' = lit ----
+IFS= read -r -d '' ART <<'EOF'
+             :::::::
+        :::...........:::
+     ::...................::
+   ::.............@@........::
+  ::......@@@@@...@@.........::
+ ::.......@@@@@@..............::
+ :..........@@.................:
+::........@..........@@@@......::
+ :.......@@@..........@@.......:
+ ::...........@@@@@@..........::
+  ::.........@@@@@@@.........::
+   ::..........@@@@.........::
+     ::...................::
+        :::...........:::
+             :::::::
+EOF
+
+paint() { # $1 = string
+  local ln="$1" out="" i ch
+  for (( i=0; i<${#ln}; i++ )); do
+    ch=${ln:i:1}
+    case "$ch" in
+      ' ') out+=' ' ;;
+      '@') out+="${C_MARIA}@${R}" ;;
+      ':') out+="${C_MID}:${R}" ;;
+      '.') out+="${C_LIT}.${R}" ;;
+      *)   out+="$ch" ;;
+    esac
+  done
+  printf '%s\n' "$out"
+}
+
+print_logo() { while IFS= read -r ln; do paint "$ln"; done <<<"$ART"; }
+
+if [ "$LOGO_ONLY" = 1 ]; then print_logo; exit 0; fi
+
+# ---- "materialise" reveal: noise condenses into the disc ----
+if [ "$ANIM" = 1 ]; then
+  noise=':.@*+=%#'
+  mapfile -t L <<<"$ART"
+  rows=${#L[@]}
+  tput civis 2>/dev/null; printf '\n'
+  for f in $(seq 1 15); do
+    printf '\033[%dA' "$rows"
+    prob=$(( f * 100 / 15 ))
+    for ln in "${L[@]}"; do
+      out=""
+      for (( i=0; i<${#ln}; i++ )); do
+        ch=${ln:i:1}
+        if [ "$ch" = ' ' ]; then out+=' '
+        elif (( RANDOM % 100 < prob )); then
+          case "$ch" in
+            '@') out+="${C_MARIA}@${R}" ;;
+            ':') out+="${C_MID}:${R}" ;;
+            *)   out+="${C_LIT}.${R}" ;;
+          esac
+        else
+          out+="${C_GLITCH}${noise:$((RANDOM%${#noise})):1}${R}"
+        fi
+      done
+      printf '\033[K%s\n' "$out"
+    done
+    sleep 0.04
+  done
+  # glow pulse
+  printf '\033[%dA' "$rows"
+  while IFS= read -r ln; do printf '\033[K%s\n' "${C_GLOW}${ln//[^ ]/O}${R}"; done <<<"$ART"
+  sleep 0.08
+  printf '\033[%dA' "$rows"; print_logo
+  tput cnorm 2>/dev/null; printf '\n'
+fi
+
+# ---- hand off to neofetch with the moon as the logo ----
+if command -v neofetch >/dev/null 2>&1; then
+  tmp=$(mktemp "${TMPDIR:-/tmp}/fullmoon.XXXXXX")
+  # neofetch colour tokens: ${c1}=lit  ${c2}=maria  ${c3}=limb
+  printf '${c1}%s\n' "$ART" | sed -e 's/@/${c2}@${c1}/g' -e 's/:/${c3}:${c1}/g' > "$tmp"
+  neofetch --ascii "$tmp" --ascii_colors 231 60 103 --ascii_bold on \
+           --colors 159 231 103 60 7 15 "${NF_ARGS[@]}"
+  rm -f "$tmp"
+else
+  print_logo
+  printf '  %skernel%s  %s\n'  "$C_GLOW" "$R" "$(uname -r)"
+  p=$(grep -m1 profil /proc/fullmoon 2>/dev/null | sed 's/.*: //')
+  printf '  %sprofile%s %s\n' "$C_GLOW" "$R" "${p:-n/a}"
+fi

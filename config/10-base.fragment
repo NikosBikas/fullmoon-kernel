@@ -1,0 +1,33 @@
+# FullMoon :: base profile  — low risk, "just boot" testable
+# WireGuard in-kernel, zram/zstd, legacy wext, common net bits.
+
+# --- WireGuard (replaces userspace wireguard-go) ---
+CONFIG_WIREGUARD=y
+
+# --- zram: keep + add zstd (better ratio than lz4) + writeback ---
+CONFIG_ZRAM=y
+CONFIG_ZRAM_WRITEBACK=y
+CONFIG_ZSMALLOC=y
+CONFIG_CRYPTO_ZSTD=y
+CONFIG_CRYPTO_LZ4=y
+CONFIG_CRYPTO_LZ4HC=y
+CONFIG_SWAP=y
+CONFIG_FRONTSWAP=y
+
+# --- legacy wireless-extensions (iwconfig / old airmon tooling) ---
+CONFIG_CFG80211_WEXT=y
+CONFIG_WEXT_CORE=y
+CONFIG_WEXT_PROC=y
+CONFIG_WEXT_PRIV=y
+CONFIG_WEXT_SPY=y
+
+# --- net plumbing useful for MITM / pivoting ---
+CONFIG_TUN=y
+CONFIG_NF_TABLES=y
+CONFIG_NFT_NAT=y
+CONFIG_NFT_MASQ=y
+CONFIG_NFT_REDIR=y
+CONFIG_NETFILTER_XT_TARGET_TPROXY=y
+CONFIG_NETFILTER_XT_MATCH_SOCKET=y
+CONFIG_NETFILTER_XT_MATCH_STRING=y
+CONFIG_IP_NF_RAW=y
