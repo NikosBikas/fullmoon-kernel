@@ -146,11 +146,12 @@ function drawMoon(canvas, animate) {
     const t0 = performance.now();
     const step = now => {
       const t = Math.min(1, (now - t0) / 1800);
-      phase = .22 + .78 * (1 - (1 - t) ** 4);
+      phase = Math.max(phase, .22 + .78 * (1 - (1 - t) ** 4));
       if (t === 1) phase = 1;
       paint();
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+    setTimeout(() => { phase = 1; paint(); }, 2400); // end full even if frames were throttled
   }
 }
